@@ -14,8 +14,8 @@ minor = features (breaking changes allowed), patch = fixes.
   opens windows (explorer clicks, `go --window`): `terminal` for Terminal.app, still the
   default when unset, or `ghostty` (1.3+). Ghostty windows are not tracked — Ghostty exposes
   no tty — so the command foreman types into the window's shell ends with `exit`, and the
-  window closes itself once its view moves away; a failing `fm` leaves it open with the
-  error. An unknown value is an error naming the config file, not a silent Terminal.app.
+  window closes itself once its view moves away; a failing `fm` leaves it open and nothing
+  reaps it. An unknown value is an error naming the config file, not a silent Terminal.app.
 
 ### Changed
 

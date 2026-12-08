@@ -57,7 +57,11 @@ var runOsascript = func(args ...string) (string, error) {
 	if ctx.Err() != nil {
 		return "", fmt.Errorf("osascript timed out: %w", ctx.Err())
 	}
-	return strings.TrimSpace(string(out)), err
+	text := strings.TrimSpace(string(out))
+	if err != nil {
+		err = fmt.Errorf("osascript: %s (%w)", text, err)
+	}
+	return text, err
 }
 
 // OpenTerminal opens a window running shellCmd in the configured terminal
@@ -303,9 +307,11 @@ func SweepTermWindows() {
 
 // openGhostty types shellCmd into a new Ghostty window's default shell,
 // followed by exit, so the window closes itself once the view moves away and
-// stays open showing the error if fm fails. Ghostty's own `command` property
-// can't be used: it forces wait-after-command, leaving every window behind.
-// Nothing is tracked — Ghostty exposes no tty to match against tmux clients.
+// stays open showing the error if fm fails. The exit is skipped inside tmux
+// (a shell rc that auto-attaches), where it would kill a participant's pane.
+// Ghostty's own `command` property can't be used: it forces
+// wait-after-command, leaving every window behind. Nothing is tracked —
+// Ghostty exposes no tty to match against tmux clients.
 func openGhostty(shellCmd string) error {
 	_, err := runOsascript(
 		"-e", "on run argv",
@@ -315,6 +321,6 @@ func openGhostty(shellCmd string) error {
 		"-e", "set initial input of cfg to (item 1 of argv) & linefeed",
 		"-e", "new window with configuration cfg",
 		"-e", "end tell",
-		"-e", "end run", shellCmd+" && exit")
+		"-e", "end run", shellCmd+` && [ -z "$TMUX" ] && exit`)
 	return err
 }

@@ -148,7 +148,7 @@ func TestOpenTerminalGhosttyIsUntracked(t *testing.T) {
 		t.Fatal(err)
 	}
 	if len(*osaCalls) != 1 || !strings.Contains((*osaCalls)[0], `tell application "Ghostty"`) ||
-		!strings.HasSuffix((*osaCalls)[0], " 'fm' 'A' go 'coder' && exit") {
+		!strings.HasSuffix((*osaCalls)[0], ` 'fm' 'A' go 'coder' && [ -z "$TMUX" ] && exit`) {
 		t.Errorf("osascript calls = %v", *osaCalls)
 	}
 	if len(*tmuxCalls) != 0 {

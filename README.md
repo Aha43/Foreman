@@ -152,9 +152,11 @@ macOS notification when an agent in a **pinned** project starts waiting. Detecti
 what agents announce (Claude Code signals busy/idle in its pane title) with a careful
 content fallback — see [how it works](docs/how-it-works.md).
 
-Windows that foreman opens (explorer clicks, `go --window`) are closed again
+Terminal.app windows that foreman opens (explorer clicks, `go --window`) are closed again
 automatically once their view moves elsewhere — no `[detached]` husks pile up. Windows you
-opened yourself are never touched.
+opened yourself are never touched. Ghostty windows close themselves when `fm` returns, but
+stay open if it fails. With Ghostty, don't auto-attach tmux in your shell rc: the command
+foreman types would land in the attached pane.
 
 ## Roadmap
 

@@ -67,6 +67,7 @@ func LoadConfig() Config {
 			continue
 		}
 		key = strings.TrimSpace(key)
+		val, _, _ = strings.Cut(val, "#")
 		val = strings.Trim(strings.TrimSpace(val), `"`)
 		switch section {
 		case "role":
@@ -86,7 +87,7 @@ func LoadConfig() Config {
 			cfg.Projects[name] = p
 		case "terminal":
 			if key == "app" {
-				cfg.Terminal = val
+				cfg.Terminal = strings.ToLower(val)
 			}
 		}
 	}
