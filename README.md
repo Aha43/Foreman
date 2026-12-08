@@ -141,7 +141,9 @@ terminals are first-class participants.
 
 `[terminal] app` picks the app foreman opens windows in (explorer clicks,
 `go --window`): `terminal` for Terminal.app, the default when unset, or
-`ghostty`.
+`ghostty`. Ghostty windows are not tracked: each closes itself when `fm` returns,
+but stays open if `fm` fails, and nothing closes it later. Don't auto-attach tmux
+in your shell rc with Ghostty: the command foreman types lands in the attached pane.
 
 ## Observation
 
@@ -154,9 +156,7 @@ content fallback — see [how it works](docs/how-it-works.md).
 
 Terminal.app windows that foreman opens (explorer clicks, `go --window`) are closed again
 automatically once their view moves elsewhere — no `[detached]` husks pile up. Windows you
-opened yourself are never touched. Ghostty windows close themselves when `fm` returns, but
-stay open if it fails. With Ghostty, don't auto-attach tmux in your shell rc: the command
-foreman types would land in the attached pane.
+opened yourself are never touched.
 
 ## Roadmap
 
