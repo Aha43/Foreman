@@ -15,9 +15,13 @@ import (
 //
 //	[project.A]
 //	root = "~/code/project-a"
+//
+//	[terminal]
+//	app = "terminal"
 type Config struct {
 	Roles    map[string]Role
 	Projects map[string]ProjectConfig
+	Terminal string
 }
 
 type Role struct {
@@ -63,7 +67,19 @@ func LoadConfig() Config {
 			continue
 		}
 		key = strings.TrimSpace(key)
-		val = strings.Trim(strings.TrimSpace(val), `"`)
+		val = strings.TrimSpace(val)
+		if rest, found := strings.CutPrefix(val, `"`); found {
+			// Inside quotes # is literal; the value ends at the closing
+			// quote and anything after it (an inline comment) is dropped.
+			if end := strings.Index(rest, `"`); end >= 0 {
+				val = rest[:end]
+			} else {
+				val = rest
+			}
+		} else {
+			val, _, _ = strings.Cut(val, "#")
+			val = strings.TrimSpace(val)
+		}
 		switch section {
 		case "role":
 			r := cfg.Roles[name]
@@ -80,6 +96,10 @@ func LoadConfig() Config {
 				p.Root = val
 			}
 			cfg.Projects[name] = p
+		case "terminal":
+			if key == "app" {
+				cfg.Terminal = strings.ToLower(val)
+			}
 		}
 	}
 	return cfg
@@ -106,6 +126,11 @@ cmd = "claude"
 # Where "new" starts terminals for a project (else: your current directory).
 # [project.A]
 # root = "~/code/project-a"
+
+# The app foreman opens windows in (explorer clicks, go --window).
+# Supported: "terminal" (Terminal.app, used when unset), "ghostty" (1.3+).
+# [terminal]
+# app = "terminal"
 `
 
 // InitConfig writes a starter config for the user to edit. Later this can

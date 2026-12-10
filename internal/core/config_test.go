@@ -27,6 +27,9 @@ dir = "~/code/a"
 
 [project.A]
 root = "~/code/project-a"
+
+[terminal]
+app = "terminal"
 `)
 	cfg := LoadConfig()
 	if got := cfg.Roles["planner"].Cmd; got != "claude --permission-mode plan" {
@@ -37,6 +40,9 @@ root = "~/code/project-a"
 	}
 	if got := cfg.Projects["A"].Root; got != "~/code/project-a" {
 		t.Errorf("project A root = %q", got)
+	}
+	if cfg.Terminal != "terminal" {
+		t.Errorf("terminal app = %q", cfg.Terminal)
 	}
 }
 
@@ -51,6 +57,27 @@ func TestLoadConfigMissingFile(t *testing.T) {
 	}
 }
 
+func TestLoadConfigInlineComments(t *testing.T) {
+	writeConfig(t, `
+[role.tagged]
+cmd = "claude -p 'fix #7'"      # hash inside quotes is literal
+[project.N]
+root = "~/code/#1-rewrite"
+[terminal]
+app = "ghostty"  # comment after the value
+`)
+	cfg := LoadConfig()
+	if got := cfg.Roles["tagged"].Cmd; got != "claude -p 'fix #7'" {
+		t.Errorf("quoted # cmd = %q", got)
+	}
+	if got := cfg.Projects["N"].Root; got != "~/code/#1-rewrite" {
+		t.Errorf("quoted # root = %q", got)
+	}
+	if cfg.Terminal != "ghostty" {
+		t.Errorf("terminal app = %q", cfg.Terminal)
+	}
+}
+
 func TestLoadConfigTolerance(t *testing.T) {
 	writeConfig(t, `
 not a key value line
@@ -58,10 +85,14 @@ not a key value line
 stray = "ignored"
 [role.x]
 cmd = unquoted value
+dir = ~/somewhere # unquoted comment
 `)
 	cfg := LoadConfig()
 	if got := cfg.Roles["x"].Cmd; got != "unquoted value" {
 		t.Errorf("unquoted value: got %q", got)
+	}
+	if got := cfg.Roles["x"].Dir; got != "~/somewhere" {
+		t.Errorf("unquoted value with comment: got %q", got)
 	}
 }
 
