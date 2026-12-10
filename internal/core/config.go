@@ -67,8 +67,19 @@ func LoadConfig() Config {
 			continue
 		}
 		key = strings.TrimSpace(key)
-		val, _, _ = strings.Cut(val, "#")
-		val = strings.Trim(strings.TrimSpace(val), `"`)
+		val = strings.TrimSpace(val)
+		if rest, found := strings.CutPrefix(val, `"`); found {
+			// Inside quotes # is literal; the value ends at the closing
+			// quote and anything after it (an inline comment) is dropped.
+			if end := strings.Index(rest, `"`); end >= 0 {
+				val = rest[:end]
+			} else {
+				val = rest
+			}
+		} else {
+			val, _, _ = strings.Cut(val, "#")
+			val = strings.TrimSpace(val)
+		}
 		switch section {
 		case "role":
 			r := cfg.Roles[name]
